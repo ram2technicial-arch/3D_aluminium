@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจองคิวตัดผมออนไลน์</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e67e22;
+            --success-color: #27ae60;
+            --danger-color: #c0392b;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 10px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin: 0 0 2px 0;
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+        }
+
+        .date-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ecf0f1;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .date-section label {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .date-section input {
+            padding: 4px 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 8px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 3px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+
+        .slots-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .slot-btn {
+            padding: 8px;
+            border: 2px solid #bdc3c7;
+            background: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .slot-btn.available {
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .slot-btn.available:hover {
+            background: var(--success-color);
+            color: #fff;
+        }
+
+        .slot-btn.booked {
+            background: #e74c3c;
+            border-color: #c0392b;
+            color: #fff;
+            cursor: not-allowed;
+            opacity: 0.8;
+            font-size: 0.8rem;
+        }
+
+        .slot-btn.selected {
+            background: var(--accent-color);
+            border-color: #d35400;
+            color: #fff;
+        }
+
+        .action-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .action-btn:hover {
+            background: #34495e;
+        }
+
+        .summary-section {
+            border-top: 1px solid #ecf0f1;
+            padding-top: 10px;
+        }
+
+        .summary-section h3 {
+            color: var(--primary-color);
+            margin: 0 0 8px 0;
+            font-size: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: var(--primary-color);
+        }
+
+        .btn-cancel {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 3px 6px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .btn-cancel:hover {
+            background: #962d22;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✂️ จองคิวตัดผม</h1>
+    <div class="subtitle">เปิดบริการ 10:00 - 19:00 น. (รอบละ 30 นาที)</div>
+
+    <!-- เลือกวันที่ -->
+    <div class="date-section">
+        <label for="bookingDate">📅 วันที่จอง:</label>
+        <input type="date" id="bookingDate" onchange="loadSlots()">
+    </div>
+
+    <!-- ฟอร์มกรอกข้อมูล -->
+    <div class="form-group">
+        <label for="customerPhone">📞 เบอร์โทรศัพท์ (พิมพ์ / วาง / Copy):</label>
+        <input type="tel" id="customerPhone" placeholder="เช่น 0812345678">
+    </div>
+
+    <div class="form-group">
+        <label for="customerName">🏷️ ชื่อลูกค้า:</label>
+        <input type="text" id="customerName" placeholder="เช่น คุณสมชาย">
+    </div>
+
+    <div class="form-group">
+        <label>⏱️ เลือกช่วงเวลา:</label>
+        <div id="slotsContainer" class="slots-container"></div>
+    </div>
+
+    <button class="action-btn" onclick="confirmBooking()">ยืนยันการจองคิว</button>
+
+    <!-- รายการคิวประจำวัน -->
+    <div class="summary-section">
+        <h3>📋 รายการจองคิวประจำวัน</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>เวลา</th>
+                    <th>เบอร์โทรศัพท์</th>
+                    <th>ชื่อลูกค้า</th>
+                    <th>จัดการ</th>
+                </tr>
+            </thead>
+            <tbody id="bookingTableBody">
+                <tr><td colspan="4" style="text-align: center; color: #7f8c8d;">ยังไม่มีคิวจองในวันนี้</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let selectedSlot = null;
+
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('bookingDate').value = today;
+        loadSlots();
+    };
+
+    // สร้างรอบเวลา 10:00 - 19:00 (รอบละ 30 นาที)
+    function generateTimeSlots() {
+        let slots = [];
+        let startHour = 10;
+        let endHour = 19;
+        
+        let currentTotalMinutes = startHour * 60;
+        let endTotalMinutes = endHour * 60;
+
+        while (currentTotalMinutes <= endTotalMinutes) {
+            let h = Math.floor(currentTotalMinutes / 60);
+            let m = currentTotalMinutes % 60;
+            let timeString = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+            slots.push(timeString);
+            currentTotalMinutes += 30;
+        }
+        return slots;
+    }
+
+    function loadSlots() {
+        selectedSlot = null;
+        const date = document.getElementById('bookingDate').value;
+        const container = document.getElementById('slotsContainer');
+        container.innerHTML = '';
+
+        let bookings = JSON.parse(localStorage.getItem('bookings_' + date)) || {};
+        let timeSlots = generateTimeSlots();
+
+        timeSlots.forEach(time => {
+            const btn = document.createElement('button');
+            btn.className = 'slot-btn';
+            btn.innerText = time;
+
+            if (bookings[time]) {
+                btn.classList.add('booked');
+                btn.innerText = `${time}\n(จองแล้ว)`;
+                btn.disabled = true;
+            } else {
+                btn.classList.add('available');
+                btn.onclick = () => selectSlot(time, btn);
+            }
+            container.appendChild(btn);
+        });
+
+        renderTable(bookings);
+    }
+
+    function selectSlot(time, btnElement) {
+        document.querySelectorAll('.slot-btn.available').forEach(b => b.classList.remove('selected'));
+        btnElement.classList.add('selected');
+        selectedSlot = time;
+    }
+
+    function confirmBooking() {
+        const date = document.getElementById('bookingDate').value;
+        const phoneInput = document.getElementById('customerPhone');
+        const nameInput = document.getElementById('customerName');
+        
+        const phone = phoneInput.value.trim();
+        const name = nameInput.value.trim();
+
+        if (!date) { alert('กรุณาเลือกวันที่'); return; }
+        if (!selectedSlot) { alert('กรุณาเลือกช่วงเวลา'); return; }
+        if (!phone) { alert('กรุณากรอกหรือวางเบอร์โทรศัพท์'); phoneInput.focus(); return; }
+        if (!name) { alert('กรุณากรอกชื่อลูกค้า'); nameInput.focus(); return; }
+
+        let key = 'bookings_' + date;
+        let bookings = JSON.parse(localStorage.getItem(key)) || {};
+
+        if (bookings[selectedSlot]) {
+            alert('ช่วงเวลานี้ถูกจองไปแล้ว');
+            loadSlots();
+            return;
+        }
+
+        bookings[selectedSlot] = { phone: phone, name: name };
+        localStorage.setItem(key, JSON.stringify(bookings));
+
+        alert(`จองคิวสำเร็จ!\nวันที่: ${date} | เวลา: ${selectedSlot} น.`);
+        
+        phoneInput.value = '';
+        nameInput.value = '';
+        phoneInput.focus();
+        loadSlots();
+    }
+
+    function renderTable(bookings) {
+        const tbody = document.getElementById('bookingTableBody');
+        tbody.innerHTML = '';
+
+        let timeSlots = generateTimeSlots();
+        let hasBooking = false;
+
+        timeSlots.forEach(time => {
+            if (bookings[time]) {
+                hasBooking = true;
+                const data = bookings[time];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${time} น.</strong></td>
+                    <td>${data.phone}</td>
+                    <td>${data.name}</td>
+                    <td><button class="btn-cancel" onclick="cancelBooking('${time}')">ยกเลิก</button></td>
+                `;
+                tbody.appendChild(tr);
+            }
+        });
+
+        if (!hasBooking) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #7f8c8d;">ยังไม่มีคิวจองในวันนี้</td></tr>`;
+        }
+    }
+
+    function cancelBooking(time) {
+        const date = document.getElementById('bookingDate').value;
+        let key = 'bookings_' + date;
+        let bookings = JSON.parse(localStorage.getItem(key)) || {};
+
+        if (confirm(`ยกเลิกคิวเวลา ${time} น. ใช่หรือไม่?`)) {
+            delete bookings[time];
+            localStorage.setItem(key, JSON.stringify(bookings));
+            loadSlots();
+        }
+    }
+</script>
+
+</body>
+</html>
